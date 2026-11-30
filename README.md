@@ -52,6 +52,7 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 - 亮色、暗色或跟随系统主题
 - 可设置登录时自启动（首次正常启动默认会注册当前用户的登录启动项）
 - 设置页支持导出 / 导入 JSON 配置
+- 设置页可一键重置所有配置（确认后立即恢复默认，不删自定义壁纸与收纳箱）
 - Dock 右侧可显示日期时间；天气默认关闭，开启后通过 Open-Meteo 查询（可使用系统定位或手动城市）
 - 单实例运行：重复启动会打开已有窗口
 
@@ -62,7 +63,7 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 
 ## 📥 下载
 
-下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.1/DeskCat-windows-x64.zip)（约 88 MB）。
+下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.2/DeskCat-windows-x64.zip)（约 88 MB）。
 
 ## 🚀 使用说明
 
