@@ -13,6 +13,10 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 - 🖼️ **壁纸轮换**：从你指定的本地文件夹中挑选图片，轮换桌面壁纸
 - 🧭 **桌面 Dock**：把常用应用、文件和文件夹放在桌面底部，随时唤出
 
+<p align="center">
+  <img src="Assets/Screenshots/desktop-result.webp" alt="壁纸与 Dock 的桌面实景">
+</p>
+
 ## ✨ 功能概览
 
 ### 壁纸

@@ -22,5 +22,6 @@
     <Resource Include="Assets\Navigation\*.png" />
     <Resource Include="Assets\Icon\*.png" />
     <Content Include="Wallpapers\*.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Wallpapers\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

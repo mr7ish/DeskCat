@@ -23,20 +23,29 @@ public sealed class WallpaperService
 
     public async Task InitializeDefaultsAsync()
     {
-        if (!string.IsNullOrWhiteSpace(store.Snapshot().WallpaperFolder)) return;
         string bundled = Path.Combine(AppContext.BaseDirectory, "Wallpapers");
         string destination = Path.Combine(AppDataFolder.Root, "Wallpapers");
+        string configured = store.Snapshot().WallpaperFolder;
+        bool usesDefault = string.IsNullOrWhiteSpace(configured)
+            || string.Equals(
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(configured)),
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination)),
+                StringComparison.OrdinalIgnoreCase);
+        if (!usesDefault) return;
+
         await Task.Run(() =>
         {
             Directory.CreateDirectory(destination);
             if (!Directory.Exists(bundled)) throw new DirectoryNotFoundException("默认壁纸缺失，请保留程序目录中的 Wallpapers 文件夹。");
-            foreach (string source in Directory.EnumerateFiles(bundled, "*.jpg"))
+            foreach (string source in Directory.EnumerateFiles(bundled))
             {
+                if (!Extensions.Contains(Path.GetExtension(source))) continue;
                 string target = Path.Combine(destination, Path.GetFileName(source));
                 if (!File.Exists(target)) File.Copy(source, target);
             }
         });
-        store.Update(settings => { if (string.IsNullOrWhiteSpace(settings.WallpaperFolder)) settings.WallpaperFolder = destination; });
+        if (string.IsNullOrWhiteSpace(configured))
+            store.Update(settings => { if (string.IsNullOrWhiteSpace(settings.WallpaperFolder)) settings.WallpaperFolder = destination; });
     }
 
     public async Task<string> PreviousAsync()
