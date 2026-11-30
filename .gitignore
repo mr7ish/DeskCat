@@ -1,0 +1,28 @@
+# Build
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Publish output and packaged zips
+# Keep verification scripts and small fixtures under artifacts/
+artifacts/DeskCraft-win-x64/
+artifacts/*.zip
+website/downloads/*.zip
+
+# OS junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets / local tooling
+.env
+.env.*
+*.pfx
+.netlify/
+**/secrets.json
+appsettings.*.local.json

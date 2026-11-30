@@ -1,0 +1,323 @@
+<Window x:Class="DeskCraft.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskCat" Icon="Assets/Brand/app-icon-latest.ico" Width="1140" Height="820" MinWidth="900" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+        Closing="OnClosing" Activated="OnActivated" SourceInitialized="OnSourceInitialized">
+    <Window.Resources>
+        <ResourceDictionary Source="Themes/NavigationIcons.xaml" />
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Border x:Name="Sidebar" Width="206" Background="{DynamicResource SidebarBrush}" Padding="12,24,12,20" ClipToBounds="True">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,28">
+                    <Canvas x:Name="LogoViewport" Width="164" Height="40" HorizontalAlignment="Center" ClipToBounds="True">
+                        <Image Source="{DynamicResource PrimaryLogoImage}" Width="164" Height="40" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="DeskCat" />
+                    </Canvas>
+                    <Grid x:Name="SloganRow" Height="32" ClipToBounds="True">
+                        <TextBlock Text="桌喵 · 让每一张壁纸，都成为风景" Style="{StaticResource MutedText}" FontSize="11" Width="164" VerticalAlignment="Bottom" />
+                    </Grid>
+                </StackPanel>
+                <Border x:Name="FooterViewport" DockPanel.Dock="Bottom" ClipToBounds="True">
+                <StackPanel x:Name="SidebarFooter" Margin="10,0,10,0" VerticalAlignment="Top" ClipToBounds="True">
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,18" />
+                    <TextBlock Text="●  正在托盘中运行" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="关闭窗口后继续驻留托盘" Style="{StaticResource MutedText}" FontSize="11" Margin="0,9,0,22" />
+                    <TextBlock Text="DeskCat / Windows 11" Style="{StaticResource MutedText}" FontSize="11" />
+                </StackPanel>
+                </Border>
+                <Button x:Name="SidebarToggle" DockPanel.Dock="Bottom" Click="OnToggleSidebar" Width="34" Height="30"
+                        Padding="6" BorderThickness="0" ToolTip="收起侧边栏"
+                        AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                            <Setter Property="Margin" Value="0,0,10,12" />
+                            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NavigationIconsOnly, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                    <Setter Property="HorizontalAlignment" Value="Center" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <Border Width="16" Height="14" Background="{DynamicResource TextBrush}" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform><ScaleTransform x:Name="ToggleDirection" /></Border.RenderTransform>
+                        <Border.OpacityMask><ImageBrush ImageSource="Assets/Icon/collapse.png" Stretch="Uniform" /></Border.OpacityMask>
+                    </Border>
+                </Button>
+                <StackPanel>
+                    <RadioButton x:Name="WallpaperNav" GroupName="Navigation" Content="壁纸" Tag="Wallpaper" Style="{StaticResource NavigationTab}" Checked="OnNavigate">
+                        <RadioButton.Resources>
+                            <BitmapImage x:Key="CuteInactive" UriSource="/DeskCat;component/Assets/Icon/wallpaper-line.png" DecodePixelWidth="96" />
+                            <BitmapImage x:Key="CuteActive" UriSource="/DeskCat;component/Assets/Icon/wallpaper.png" DecodePixelWidth="96" />
+                        </RadioButton.Resources>
+                    </RadioButton>
+                    <RadioButton x:Name="DesktopNav" GroupName="Navigation" Content="桌面与任务栏" Tag="Desktop" Style="{StaticResource NavigationTab}" Checked="OnNavigate">
+                        <RadioButton.Resources>
+                            <BitmapImage x:Key="CuteInactive" UriSource="/DeskCat;component/Assets/Icon/desk-line.png" DecodePixelWidth="96" />
+                            <BitmapImage x:Key="CuteActive" UriSource="/DeskCat;component/Assets/Icon/desk.png" DecodePixelWidth="96" />
+                        </RadioButton.Resources>
+                    </RadioButton>
+                    <RadioButton x:Name="DockNav" GroupName="Navigation" Content="Dock" Tag="Dock" Style="{StaticResource NavigationTab}" Checked="OnNavigate">
+                        <RadioButton.Resources>
+                            <BitmapImage x:Key="CuteInactive" UriSource="/DeskCat;component/Assets/Icon/dock-line.png" DecodePixelWidth="96" />
+                            <BitmapImage x:Key="CuteActive" UriSource="/DeskCat;component/Assets/Icon/dock.png" DecodePixelWidth="96" />
+                        </RadioButton.Resources>
+                    </RadioButton>
+                    <RadioButton x:Name="SettingsNav" GroupName="Navigation" Content="设置" Tag="Settings" Style="{StaticResource NavigationTab}" Checked="OnNavigate">
+                        <RadioButton.Resources>
+                            <BitmapImage x:Key="CuteInactive" UriSource="/DeskCat;component/Assets/Icon/setting-line.png" DecodePixelWidth="96" />
+                            <BitmapImage x:Key="CuteActive" UriSource="/DeskCat;component/Assets/Icon/setting.png" DecodePixelWidth="96" />
+                        </RadioButton.Resources>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column="1" Margin="36,28,36,18">
+            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="0,0,8,0">
+                    <StackPanel x:Name="WallpaperPage">
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="壁纸" FontSize="28" FontWeight="SemiBold" />
+                                <TextBlock Text="每次登录，遇见一张新风景。" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="PreviousButton" Style="{StaticResource SecondaryButton}" Click="OnPreviousWallpaper" Margin="0,0,8,0" AutomationProperties.Name="上一张">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource WallpaperChevron}" Margin="0,0,6,0" />
+                                        <TextBlock Text="上一张" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Click="OnNextWallpaper" AutomationProperties.Name="{Binding Text, ElementName=NextButtonLabel}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="NextButtonLabel" Text="下一张" />
+                                        <Border x:Name="NextChevron" Style="{StaticResource WallpaperChevron}" Margin="6,0,0,0" RenderTransformOrigin="0.5,0.5">
+                                            <Border.RenderTransform><ScaleTransform ScaleX="-1" /></Border.RenderTransform>
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <Border x:Name="Preview" Height="390" CornerRadius="12" Background="{DynamicResource SelectedBrush}">
+                            <Grid>
+                                <StackPanel x:Name="EmptyPreview" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="一处风景，一个新的开始" FontSize="22" HorizontalAlignment="Center" />
+                                    <TextBlock Text="选择壁纸文件夹，点击「下一张」" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                                </StackPanel>
+                                <Border x:Name="PreviewCaption" VerticalAlignment="Bottom" CornerRadius="0,0,12,12" Padding="18,13" Background="#99000000" Visibility="Collapsed">
+                                    <Grid>
+                                        <TextBlock x:Name="WallpaperName" Foreground="White" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,210,0" />
+                                        <TextBlock x:Name="PreviewHint" Text="应用于所有显示器" Foreground="#EEEEEE" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <Grid Margin="0,12,0,24">
+                            <TextBlock x:Name="ProgressText" Text="尚未选择壁纸文件夹" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="一轮内不重复" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="壁纸文件夹" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <Border Style="{StaticResource Card}" Padding="18,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,15,0">
+                                    <TextBlock x:Name="FolderText" Text="选择一个存放壁纸的文件夹" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="JPG、PNG、BMP · 仅当前目录" Style="{StaticResource MutedText}" FontSize="11" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <Button x:Name="FolderButton" Grid.Column="1" Content="选择文件夹" Click="OnChooseFolder" />
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,22,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="桌面壁纸切换按钮" FontWeight="SemiBold" />
+                                    <TextBlock Text="主屏左右两侧，单击可切换壁纸" Style="{StaticResource MutedText}" FontSize="12" Margin="0,6,0,0" />
+                                </StackPanel>
+                                <ComboBox x:Name="EdgeModeChoice" Grid.Column="1" Width="160" VerticalAlignment="Center"
+                                          AutomationProperties.Name="桌面按钮显示方式" SelectedValuePath="Tag" SelectionChanged="OnWallpaperEdgeChanged">
+                                    <ComboBoxItem Content="关闭" Tag="Off" />
+                                    <ComboBoxItem Content="桌面边缘悬停显示" Tag="Hover" />
+                                    <ComboBoxItem Content="桌面上始终显示" Tag="Always" />
+                                </ComboBox>
+                                <TextBlock Grid.Row="1" Text="按钮大小" VerticalAlignment="Center" Margin="0,14,0,0" />
+                                <ComboBox x:Name="EdgeSizeChoice" Grid.Row="1" Grid.Column="1" Margin="0,14,0,0"
+                                          AutomationProperties.Name="桌面按钮大小" SelectedValuePath="Tag" SelectionChanged="OnWallpaperEdgeChanged">
+                                    <ComboBoxItem Content="小 · 直径 36" Tag="Small" />
+                                    <ComboBoxItem Content="标准 · 直径 44" Tag="Medium" />
+                                    <ComboBoxItem Content="大 · 直径 52" Tag="Large" />
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <Grid Margin="0,22,0,0">
+                            <Border Style="{StaticResource Card}" Padding="18">
+                                <Grid>
+                                    <StackPanel Margin="0,0,104,0">
+                                        <TextBlock Text="登录后自动换壁纸" FontWeight="SemiBold" />
+                                        <TextBlock Text="普通重开不切换" Style="{StaticResource MutedText}" FontSize="12" Margin="0,9,0,0" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="StartupQuickSwitch" SelectedValuePath="Tag" SelectionChanged="OnToggleStartup" Width="96" HorizontalAlignment="Right" VerticalAlignment="Center"><ComboBoxItem Content="开启" Tag="True" /><ComboBoxItem Content="关闭" Tag="False" /></ComboBox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel x:Name="DesktopPage" Visibility="Collapsed">
+                        <TextBlock Text="桌面与任务栏" FontSize="28" FontWeight="SemiBold" />
+                        <TextBlock Text="管理桌面图标与任务栏，让工作空间更清爽。" Style="{StaticResource MutedText}" Margin="0,8,0,26" />
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <StackPanel Margin="0,0,110,0">
+                                    <TextBlock Text="显示桌面图标" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="包含快捷方式、文件、文件夹和回收站。" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                                </StackPanel>
+                                <ComboBox x:Name="DesktopSwitch" SelectedValuePath="Tag" SelectionChanged="OnToggleDesktop" Width="96" HorizontalAlignment="Right" VerticalAlignment="Center"><ComboBoxItem Content="显示" Tag="True" /><ComboBoxItem Content="隐藏" Tag="False" /></ComboBox>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="隐藏仅改变显示状态，不会移动或删除任何文件。退出 DeskCat 后保持当前状态。" Style="{StaticResource MutedText}" Margin="2,18,2,0" />
+                        <Border Style="{StaticResource Card}" Margin="0,24,0,0">
+                            <StackPanel>
+                                <TextBlock Text="任务栏显示模式" FontSize="16" FontWeight="SemiBold" />
+                                <ComboBox x:Name="TaskbarModes" SelectedValuePath="Tag" SelectionChanged="OnTaskbarModeChanged" Margin="0,14,0,12"><ComboBoxItem Content="始终显示" Tag="Always" /><ComboBoxItem Content="自动隐藏" Tag="AutoHide" /><ComboBoxItem x:Name="TaskbarHidden" Content="完全隐藏" Tag="Hidden" /></ComboBox>
+                                <TextBlock x:Name="TaskbarHint" Style="{StaticResource MutedText}" />
+                                <Button Content="恢复任务栏" HorizontalAlignment="Left" Margin="0,14,0,0" Click="OnRestoreTaskbar" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="完全隐藏由 DeskCat 维持，正常退出时恢复原任务栏状态。若应用异常退出，可通过任务管理器重启 Windows 资源管理器恢复。" Style="{StaticResource MutedText}" Margin="2,18,2,0" />
+                    </StackPanel>
+                    <StackPanel x:Name="DockPage" Visibility="Collapsed">
+                        <TextBlock Text="Dock" FontSize="28" FontWeight="SemiBold" />
+                        <TextBlock Text="常用应用，轻盈呈现。" Style="{StaticResource MutedText}" Margin="0,8,0,24" />
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="显示模式" FontSize="16" FontWeight="SemiBold" />
+                                <ComboBox x:Name="DockModes" SelectedValuePath="Tag" SelectionChanged="OnDockModeChanged" Margin="0,14,0,12"><ComboBoxItem Content="始终显示" Tag="Always" /><ComboBoxItem Content="自动隐藏" Tag="AutoHide" /><ComboBoxItem x:Name="DockHidden" Content="完全隐藏" Tag="Hidden" /></ComboBox>
+                                <TextBlock Text="自动隐藏：移到底部中央唤出。Dock 与任务栏不能同时完全隐藏。" Style="{StaticResource MutedText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="尺寸与玻璃外观" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="76" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="40" /><RowDefinition Height="40" /><RowDefinition Height="40" /><RowDefinition Height="40" /></Grid.RowDefinitions>
+                                    <TextBlock Text="栏高度" VerticalAlignment="Center" />
+                                    <Slider x:Name="DockHeightSlider" Grid.Column="1" Minimum="40" Maximum="88" Value="52" TickFrequency="2" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="OnDockSizeChanged" AutomationProperties.Name="Dock 栏高度" />
+                                    <TextBlock Grid.Column="2" Text="{Binding ElementName=DockHeightSlider, Path=Value, StringFormat={}{0:0} DIP}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="1" Text="图标大小" VerticalAlignment="Center" />
+                                    <Slider x:Name="DockIconSlider" Grid.Row="1" Grid.Column="1" Minimum="24" Maximum="40" Value="32" TickFrequency="2" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="OnDockSizeChanged" AutomationProperties.Name="Dock 图标大小" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding ElementName=DockIconSlider, Path=Value, StringFormat={}{0:0} DIP}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="2" Text="悬停放大" VerticalAlignment="Center" />
+                                    <Slider x:Name="DockZoomSlider" Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="1.6" Value="1.35" TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="OnDockSizeChanged" AutomationProperties.Name="Dock 悬停放大倍数" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding ElementName=DockZoomSlider, Path=Value, StringFormat={}{0:0.00}×}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="3" Text="透明度" VerticalAlignment="Center" />
+                                    <Slider x:Name="DockTransparencySlider" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="1" Value="0.35" TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="OnDockSizeChanged" AutomationProperties.Name="Dock 背景透明度" />
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding ElementName=DockTransparencySlider, Path=Value, StringFormat={}{0:P0}}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Text="透明度越高，背景越通透；100% 时背景完全透明，图标保持清晰。" Style="{StaticResource MutedText}" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="悬停与信息显示" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="44" /></Grid.RowDefinitions>
+                                    <TextBlock Text="悬停高光" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="HoverHighlightChoice" Grid.Column="1" SelectedValuePath="Tag" SelectionChanged="OnDockOptionsChanged"><ComboBoxItem Content="显示" Tag="True" /><ComboBoxItem Content="隐藏" Tag="False" /></ComboBox>
+                                    <TextBlock Grid.Row="1" Text="悬停底部圆点" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="HoverDotChoice" Grid.Row="1" Grid.Column="1" SelectedValuePath="Tag" SelectionChanged="OnDockOptionsChanged"><ComboBoxItem Content="显示" Tag="True" /><ComboBoxItem Content="隐藏" Tag="False" /></ComboBox>
+                                    <TextBlock Grid.Row="2" Text="日期时间" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="DateTimeChoice" Grid.Row="2" Grid.Column="1" SelectedValuePath="Tag" SelectionChanged="OnDockOptionsChanged"><ComboBoxItem Content="显示" Tag="True" /><ComboBoxItem Content="隐藏" Tag="False" /></ComboBox>
+                                    <TextBlock Grid.Row="3" Text="天气" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="WeatherChoice" Grid.Row="3" Grid.Column="1" SelectedValuePath="Tag" SelectionChanged="OnDockOptionsChanged"><ComboBoxItem Content="显示" Tag="True" /><ComboBoxItem Content="隐藏" Tag="False" /></ComboBox>
+                                </Grid>
+                                <DockPanel Margin="0,8,0,0">
+                                    <Button DockPanel.Dock="Right" Content="自定义…" Click="OnChooseDotColor" Margin="8,0,0,0" />
+                                    <TextBlock DockPanel.Dock="Left" Text="圆点颜色" VerticalAlignment="Center" Margin="0,0,20,0" />
+                                    <ComboBox x:Name="DotColorChoice" SelectedValuePath="Tag" SelectionChanged="OnDotColorChanged">
+                                        <ComboBoxItem Content="跟随主题" Tag="Auto" /><ComboBoxItem Content="白色" Tag="#FFFFFF" /><ComboBoxItem Content="黑色" Tag="#202020" /><ComboBoxItem Content="蓝色" Tag="#60A5FA" /><ComboBoxItem Content="绿色" Tag="#4ADE80" /><ComboBoxItem Content="橙色" Tag="#FB923C" /><ComboBoxItem Content="粉色" Tag="#F472B6" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <TextBlock Text="天气位置" Margin="0,14,0,8" />
+                                <ComboBox x:Name="WeatherLocationChoice" SelectedValuePath="Tag" SelectionChanged="OnDockOptionsChanged"><ComboBoxItem Content="Windows 系统定位" Tag="System" /><ComboBoxItem Content="手动选择城市" Tag="Manual" /></ComboBox>
+                                <StackPanel x:Name="ManualWeatherPanel" Margin="0,12,0,0">
+                                    <DockPanel><Button x:Name="CitySearchButton" DockPanel.Dock="Right" Content="搜索城市" Click="OnSearchCity" Margin="10,0,0,0" /><TextBox x:Name="CitySearchText" Padding="10" AutomationProperties.Name="天气城市名称" /></DockPanel>
+                                    <ComboBox x:Name="WeatherCityChoice" DisplayMemberPath="Name" SelectionChanged="OnWeatherCityChanged" Margin="0,8,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="WeatherStatusText" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                                <Button Content="刷新天气" Click="OnRefreshWeather" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                <TextBlock Text="开启天气后约每 20 分钟更新。系统定位需 Windows 授权；城市搜索与天气由 Open-Meteo 提供，定位坐标取两位小数后用于天气查询。" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Dock 入口" FontSize="16" FontWeight="SemiBold" />
+                                <WrapPanel Margin="0,14,0,12">
+                                    <Button Content="选择应用…" Click="OnAddDockApps" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" />
+                                    <Button Content="添加文件…" Click="OnAddDockFiles" Margin="0,0,8,8" />
+                                    <Button Content="添加文件夹…" Click="OnAddDockFolder" Margin="0,0,0,8" />
+                                </WrapPanel>
+                                <TextBlock Text="支持多选应用；DeskCat 固定在首位，收纳箱固定在末位，不在此列表中。" Style="{StaticResource MutedText}" Margin="0,0,0,12" />
+                                                                <TextBlock Text="应用分组" FontWeight="SemiBold" Margin="0,20,0,8" />
+                                <DockPanel><Button Content="新建分组" Click="OnAddGroup" DockPanel.Dock="Right" Margin="10,0,0,0" /><TextBox x:Name="GroupNameText" MaxLength="30" Padding="10" AutomationProperties.Name="新分组名称" /></DockPanel>
+                                <TextBlock Text="拖动组标题前的 ⠿ 调整整组顺序；拖动应用行调整顺序或移入另一组。蓝色边线表示放置位置，空组也可以接收应用。" Style="{StaticResource MutedText}" Margin="0,12,0,10" />
+                                <StackPanel x:Name="GroupCards" />
+                                <TextBlock Text="Dock 上按住 Shift 拖动任一应用可移动整组；普通拖动只移动该应用。Ctrl 拖到收纳箱创建快捷方式。" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
+                        <TextBlock Text="设置" FontSize="28" FontWeight="SemiBold" />
+                        <TextBlock Text="按你的习惯，安排桌面的日常。" Style="{StaticResource MutedText}" Margin="0,8,0,26" />
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,18">
+                            <StackPanel>
+                                <TextBlock Text="外观主题" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="立即生效，下次启动时保留你的选择。" Style="{StaticResource MutedText}" Margin="0,9,0,18" />
+                                <ComboBox x:Name="ThemeChoice" SelectedValuePath="Tag" SelectionChanged="OnThemeChanged" ><ComboBoxItem Content="亮色" Tag="Light" /><ComboBoxItem Content="暗色" Tag="Dark" /><ComboBoxItem Content="跟随系统" Tag="System" /></ComboBox>
+                                <TextBlock Text="图标风格" FontSize="16" FontWeight="SemiBold" Margin="0,20,0,10" />
+                                <ComboBox x:Name="IconStyleChoice" SelectedValuePath="Tag" SelectionChanged="OnIconStyleChanged" AutomationProperties.Name="图标风格">
+                                    <ComboBoxItem Content="可爱" Tag="Cute" />
+                                    <ComboBoxItem Content="简约" Tag="Simple" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,18">
+                            <Grid>
+                                <StackPanel Margin="0,0,110,0">
+                                    <TextBlock Text="登录 Windows 后自动启动" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="启动后切换一次壁纸并驻留托盘。普通重开应用不会切换壁纸。" Style="{StaticResource MutedText}" Margin="0,9,0,0" />
+                                </StackPanel>
+                                <ComboBox x:Name="StartupSwitch" SelectedValuePath="Tag" SelectionChanged="OnToggleStartup" Width="96" HorizontalAlignment="Right" VerticalAlignment="Center"><ComboBoxItem Content="开启" Tag="True" /><ComboBoxItem Content="关闭" Tag="False" /></ComboBox>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,18">
+                            <StackPanel>
+                                <TextBlock Text="配置迁移" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="导出主题、壁纸进度、Dock 入口与分组、天气及显示偏好。导入前自动备份当前配置；不包含原始文件、收纳箱快捷方式及 Windows 自启动/任务栏状态。" Style="{StaticResource MutedText}" Margin="0,10,0,14" />
+                                <WrapPanel><Button Content="导出配置…" Click="OnExportSettings" Margin="0,0,10,0" /><Button Content="导入配置…" Click="OnImportSettings" /></WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="关于 DeskCat" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="桌面与壁纸功能在本地运行；开启天气后会联网查询。原始壁纸只读取，不修改或删除。" Style="{StaticResource MutedText}" Margin="0,9,0,0" />
+                                <TextBlock Text="关闭窗口后仍在托盘运行；如需完全退出，请使用托盘菜单。" Style="{StaticResource MutedText}" Margin="0,9,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+            <TextBlock x:Name="StatusText" Grid.Row="1" Text="正在托盘中运行" Style="{StaticResource MutedText}" FontSize="12" Margin="0,20,0,0" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+    </Grid>
+</Window>
+

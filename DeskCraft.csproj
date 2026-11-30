@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>DeskCat</AssemblyName>
+    <Product>DeskCat</Product>
+    <AssemblyTitle>DeskCat</AssemblyTitle>
+    <RootNamespace>DeskCraft</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Brand\app-icon-latest.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\DeskCraft.ico" />
+    <Resource Include="Assets\Brand\*.png" />
+    <Resource Include="Assets\Brand\*.ico" />
+    <None Remove="Assets\Brand\app-icon-latest.ico" />
+    <None Include="Assets\Brand\app-icon-latest.ico" TargetPath="TaskbarIcons\DeskCat.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="Assets\Navigation\*.png" />
+    <Resource Include="Assets\Icon\*.png" />
+    <Content Include="Wallpapers\*.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

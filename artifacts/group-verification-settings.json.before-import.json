@@ -1,0 +1,55 @@
+{
+  "Theme": "System",
+  "WallpaperFolder": "",
+  "LastWallpaper": "",
+  "UsedWallpapers": [],
+  "WallpaperHistory": [],
+  "WallpaperHistoryIndex": -1,
+  "FirstRunCompleted": false,
+  "DockEnabled": true,
+  "DockMode": "AutoHide",
+  "DockHeight": 52,
+  "DockIconSize": 32,
+  "DockMagnification": 1.35,
+  "DockOpacity": 0.65,
+  "DockHoverHighlight": true,
+  "DockHoverDot": true,
+  "DockDotColor": "Auto",
+  "ShowDateTime": false,
+  "ShowWeather": false,
+  "WeatherLocationMode": "System",
+  "WeatherCity": "",
+  "WeatherLatitude": null,
+  "WeatherLongitude": null,
+  "DockGroups": [
+    "\u9ED8\u8BA4",
+    "\u5DE5\u4F5C"
+  ],
+  "TaskbarFullyHidden": false,
+  "DockEntries": [
+    {
+      "Id": "b",
+      "Name": "b",
+      "Target": "C:\\test\\b.exe",
+      "AppId": "",
+      "Group": "\u5DE5\u4F5C",
+      "DisplayName": "b  \u00B7  \u5DE5\u4F5C"
+    },
+    {
+      "Id": "c",
+      "Name": "c",
+      "Target": "C:\\test\\c.exe",
+      "AppId": "",
+      "Group": "\u9ED8\u8BA4",
+      "DisplayName": "c  \u00B7  \u9ED8\u8BA4"
+    },
+    {
+      "Id": "a",
+      "Name": "a",
+      "Target": "C:\\test\\a.exe",
+      "AppId": "",
+      "Group": "\u9ED8\u8BA4",
+      "DisplayName": "a  \u00B7  \u9ED8\u8BA4"
+    }
+  ]
+}
