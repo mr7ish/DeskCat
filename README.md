@@ -13,6 +13,8 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 - 🖼️ **壁纸轮换**：从你指定的本地文件夹中挑选图片，轮换桌面壁纸
 - 🧭 **桌面 Dock**：把常用应用、文件和文件夹放在桌面底部，随时唤出
 
+## 🖥️ 桌面实景
+
 <p align="center">
   <img src="Assets/Screenshots/desktop-result.webp" alt="壁纸与 Dock 的桌面实景">
 </p>
@@ -58,7 +60,7 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 
 ## 📥 下载
 
-下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.0/DeskCat-windows-x64.zip)（约 87 MB）。产品介绍见 [https://deskcat.netlify.app/](https://deskcat.netlify.app/)。
+下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.1/DeskCat-windows-x64.zip)（约 88 MB）。产品介绍见 [https://deskcat.netlify.app/](https://deskcat.netlify.app/)。
 
 ## 🚀 使用说明
 
