@@ -408,6 +408,23 @@ public partial class MainWindow : Window
         catch (Exception exception) { app.ReportError(exception); }
     }
 
+    private async void OnResetSettings(object sender, RoutedEventArgs args)
+    {
+        if (app.IsBusy) { app.SetStatus("请等待当前操作完成后再重置。"); return; }
+        MessageBoxResult confirmed = MessageBox.Show(this,
+            "将恢复 DeskCat 的默认设置，包括主题、壁纸文件夹与切换进度、Dock 入口与外观、天气、显示偏好和登录自启动，并补全默认文件夹中缺失的内置壁纸。\n\n不会删除你在自定义文件夹中的壁纸，也不会清空收纳箱。当前桌面壁纸保持不变。当前配置会备份为 settings.json.before-reset.json。\n\n此操作不可撤销，是否继续？",
+            "重置所有配置",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+        if (confirmed != MessageBoxResult.Yes || app.IsBusy) return;
+        dockSaveTimer.Stop();
+        citySearch?.Cancel();
+        previewPath = "";
+        await app.ResetConfigurationAsync();
+        await RefreshAsync();
+    }
+
     private void SaveDockAppearance()
     {
         dockSaveTimer.Stop();

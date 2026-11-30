@@ -169,6 +169,55 @@ public partial class App : Application
         }
     }
 
+    public async Task ResetConfigurationAsync()
+    {
+        if (IsBusy) return;
+        SetBusy(true);
+        try
+        {
+            bool restoreTaskbar = Store.Snapshot().TaskbarFullyHidden;
+            Store.ResetToDefaults();
+            string? warning = null;
+            try { await Wallpapers.InitializeDefaultsAsync(); }
+            catch (Exception exception)
+            {
+                Log(exception);
+                warning = "默认壁纸初始化失败：" + exception.Message;
+            }
+
+            try { StartupService.SetEnabled(true); }
+            catch (Exception exception)
+            {
+                Log(exception);
+                warning = (warning == null ? "" : warning.TrimEnd('。') + "。") + "登录自启动未能自动开启，可稍后在设置中重试。";
+            }
+
+            Themes.Apply();
+            WallpaperEdges.Refresh();
+            Dock.Refresh();
+            Weather.Configure();
+            if (restoreTaskbar)
+            {
+                try { await Taskbar.SetModeAsync("Always"); }
+                catch (Exception exception)
+                {
+                    Log(exception);
+                    warning = (warning == null ? "" : warning.TrimEnd('。') + "。") + "任务栏未能恢复显示：" + exception.Message;
+                }
+            }
+
+            string message = "已恢复默认设置。当前桌面壁纸与收纳箱内容未改动，可点击「下一张」开始使用默认壁纸。";
+            if (warning != null) message += warning.TrimEnd('。') + "。";
+            SetStatus(message, warning != null);
+        }
+        catch (Exception exception) { ReportError(exception); }
+        finally
+        {
+            SetBusy(false);
+            StateChanged?.Invoke();
+        }
+    }
+
     public void SetStartup(bool enabled)
     {
         try

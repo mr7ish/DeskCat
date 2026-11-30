@@ -70,6 +70,23 @@ public sealed class SettingsStore
         File.WriteAllText(path, JsonSerializer.Serialize(new SettingsDocument { Settings = snapshot }, JsonOptions));
     }
 
+    public void ResetToDefaults()
+    {
+        AppSettings defaults = new()
+        {
+            FirstRunCompleted = true,
+            WallpaperFolder = Path.Combine(AppDataFolder.Root, "Wallpapers")
+        };
+        lock (gate)
+        {
+            File.WriteAllText(filePath + ".before-reset.json", JsonSerializer.Serialize(settings, JsonOptions));
+            string temporary = filePath + ".tmp";
+            File.WriteAllText(temporary, JsonSerializer.Serialize(defaults, JsonOptions));
+            File.Move(temporary, filePath, true);
+            settings = Clone(defaults);
+        }
+    }
+
     public void Import(string path)
     {
         if (new FileInfo(path).Length > 2_000_000) throw new InvalidDataException("配置文件不能超过 2 MB。");
