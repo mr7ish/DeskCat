@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using Windows.Devices.Geolocation;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed record WeatherCity(string Name, double Latitude, double Longitude);
 

@@ -1,4 +1,4 @@
-<Window x:Class="DeskCraft.MainWindow"
+<Window x:Class="DeskCat.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DeskCat" Icon="Assets/Brand/app-icon-latest.ico" Width="1140" Height="820" MinWidth="900" MinHeight="640"

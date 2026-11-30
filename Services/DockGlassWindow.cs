@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 // Use per-pixel alpha, rather than a whole-window Acrylic surface that can leak
 // rectangular corners on Windows 11. Unsupported regional blur falls back to tint.

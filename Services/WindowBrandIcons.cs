@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 // Windows uses ICON_SMALL for the title bar and ICON_BIG for the taskbar/Alt+Tab.
 // Keep both handles alive for the complete lifetime of the window.

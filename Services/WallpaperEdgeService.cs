@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 internal sealed class WallpaperEdgeService : IDisposable
 {

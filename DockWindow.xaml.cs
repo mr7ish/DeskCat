@@ -14,17 +14,17 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using System.Windows.Shapes;
-using DeskCraft.Models;
-using DeskCraft.Services;
+using DeskCat.Models;
+using DeskCat.Services;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 public partial class DockWindow : Window, IDisposable
 {
-    private const string DragFormat = "DeskCraft.DockEntry";
-    private const string GroupDragFormat = "DeskCraft.DockGroup";
+    private const string DragFormat = "DeskCat.DockEntry";
+    private const string GroupDragFormat = "DeskCat.DockGroup";
     private readonly App app;
     private readonly DockService service;
     private readonly DispatcherTimer edgeTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
@@ -200,8 +200,8 @@ public partial class DockWindow : Window, IDisposable
             pageSize = Math.Max(1, (int)((availableWidth - 150 - informationWidth) / (Pitch + 18)) - 4);
             int pages = Math.Max(1, (service.Entries.Count + pageSize - 1) / pageSize);
             page = Math.Clamp(page, 0, pages - 1);
-            DockVisual home = AddVisual(null, "DeskCat · 打开主窗口", "D", () => { app.ShowWindow(); return Task.CompletedTask; }, isDeskCraft: true);
-            SetIcon(home, (ImageSource)FindResource("DeskCraftDockIcon"));
+            DockVisual home = AddVisual(null, "DeskCat · 打开主窗口", "D", () => { app.ShowWindow(); return Task.CompletedTask; }, isDeskCat: true);
+            SetIcon(home, (ImageSource)FindResource("DeskCatDockIcon"));
             if (pages > 1) AddVisual(null, "上一页", "‹", () => { page = (page + pages - 1) % pages; Rebuild(); return Task.CompletedTask; });
             string? previousGroup = null;
             foreach (DockEntry entry in service.Entries.Skip(page * pageSize).Take(pageSize))
@@ -247,7 +247,7 @@ public partial class DockWindow : Window, IDisposable
         catch (Exception exception) { app.ReportError(exception, "Dock 加载失败：" + exception.Message); }
     }
 
-    private DockVisual AddVisual(DockEntry? entry, string title, string glyph, Func<Task> action, bool isCollection = false, bool isDeskCraft = false)
+    private DockVisual AddVisual(DockEntry? entry, string title, string glyph, Func<Task> action, bool isCollection = false, bool isDeskCat = false)
     {
         var content = new Grid();
         var highlight = new Border { CornerRadius = new CornerRadius(8), Background = new SolidColorBrush(Color.FromArgb(55, 255, 255, 255)), Opacity = 0, Margin = new Thickness(-4) };
@@ -286,7 +286,7 @@ public partial class DockWindow : Window, IDisposable
         button.MouseEnter += (_, _) =>
         {
             ControlTransitions.SetOpacity(highlight, hoverHighlight ? 1 : 0);
-            ControlTransitions.SetOpacity(dot, hoverDot && (entry != null || isDeskCraft || isCollection) ? 1 : 0);
+            ControlTransitions.SetOpacity(dot, hoverDot && (entry != null || isDeskCat || isCollection) ? 1 : 0);
         };
         button.MouseLeave += (_, _) => { ControlTransitions.SetOpacity(highlight, 0); ControlTransitions.SetOpacity(dot, 0); };
         button.PreviewMouseLeftButtonDown += (_, args) => dragOrigin = args.GetPosition(this);
@@ -328,7 +328,7 @@ public partial class DockWindow : Window, IDisposable
             });
         };
         if (entry != null) button.MouseRightButtonUp += async (_, args) => { args.Handled = true; await EntryMenuAsync(entry, button); };
-        else if (isCollection || isDeskCraft) button.MouseRightButtonUp += (_, args) =>
+        else if (isCollection || isDeskCat) button.MouseRightButtonUp += (_, args) =>
         {
             args.Handled = true;
             var menu = NewMenu(button);

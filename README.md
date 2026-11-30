@@ -101,6 +101,6 @@ DeskCat 会驻留在右下角通知区域。右键猫咪图标，选择「退出
 - 收纳箱快捷方式位于 `%LOCALAPPDATA%\DeskCat\Collection`
 - 默认壁纸目录位于 `%LOCALAPPDATA%\DeskCat\Wallpapers`
 - 异常日志位于同目录的 `errors.log`（仅保存在本机）
-- 登录自启动写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DeskCraft`，不创建系统服务或计划任务
+- 登录自启动写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DeskCat`，不创建系统服务或计划任务
 
 导入配置时不会自动迁移原始壁纸、应用、收纳箱文件，也不会更改 Windows 自启动或任务栏状态；在另一台电脑上，部分路径可能需要重新指定。

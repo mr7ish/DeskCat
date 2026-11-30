@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace DeskCraft.Models;
+namespace DeskCat.Models;
 
 public sealed class AppSettings
 {

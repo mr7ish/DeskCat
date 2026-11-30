@@ -9,11 +9,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using DeskCraft.Models;
-using DeskCraft.Services;
+using DeskCat.Models;
+using DeskCat.Services;
 using Microsoft.Win32;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 public partial class CollectionWindow : Window
 {

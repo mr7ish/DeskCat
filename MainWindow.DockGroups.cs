@@ -4,14 +4,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using DeskCraft.Models;
+using DeskCat.Models;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 public partial class MainWindow
 {
-    private const string GroupDrag = "DeskCraft.DockGroup";
-    private const string EntryDrag = "DeskCraft.DockEntry";
+    private const string GroupDrag = "DeskCat.DockGroup";
+    private const string EntryDrag = "DeskCat.DockEntry";
     private static readonly Brush DropBrush = new SolidColorBrush(Color.FromRgb(96, 165, 250));
 
     private void RefreshDotColor(string color)

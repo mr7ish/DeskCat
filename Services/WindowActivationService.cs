@@ -6,9 +6,9 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using DeskCraft.Models;
+using DeskCat.Models;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed record ApplicationWindow(IntPtr Handle, string Title);
 

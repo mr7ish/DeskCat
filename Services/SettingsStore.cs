@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using DeskCraft.Models;
+using DeskCat.Models;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed class SettingsStore
 {
@@ -74,7 +74,7 @@ public sealed class SettingsStore
     {
         if (new FileInfo(path).Length > 2_000_000) throw new InvalidDataException("配置文件不能超过 2 MB。");
         var document = JsonSerializer.Deserialize<SettingsDocument>(File.ReadAllText(path)) ?? throw new InvalidDataException("配置文件无效。");
-        if (document.Format != "DeskCraft" || document.Version != 1 || document.Settings == null)
+        if (document.Format is not ("DeskCat" or "DeskCraft") || document.Version != 1 || document.Settings == null)
             throw new InvalidDataException("不支持此配置文件格式或版本。");
         AppSettings imported = document.Settings;
         if (imported.Theme is not ("System" or "Light" or "Dark") || imported.DockMode is not ("Always" or "AutoHide" or "Hidden"))
@@ -132,7 +132,7 @@ public sealed class SettingsStore
     private sealed class SettingsDocument
     {
         public SettingsDocument() { }
-        public string Format { get; set; } = "DeskCraft";
+        public string Format { get; set; } = "DeskCat";
         public int Version { get; set; } = 1;
         public AppSettings? Settings { get; set; }
     }

@@ -1,4 +1,4 @@
-<Window x:Class="DeskCraft.WallpaperEdgeWindow"
+<Window x:Class="DeskCat.WallpaperEdgeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:ClassModifier="internal" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"

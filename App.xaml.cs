@@ -5,9 +5,9 @@ using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using DeskCraft.Services;
+using DeskCat.Services;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 public partial class App : Application
 {
@@ -41,7 +41,7 @@ public partial class App : Application
             if (Environment.OSVersion.Version.Build < 22000)
                 throw new InvalidOperationException("DeskCat 第一版需要 Windows 11 或更高版本。");
             string identity = WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
-            string instanceName = @"Local\DeskCraft-" + identity;
+            string instanceName = @"Local\DeskCat-" + identity;
             instanceMutex = new Mutex(false, instanceName);
             try { ownsMutex = instanceMutex.WaitOne(0); }
             catch (AbandonedMutexException) { ownsMutex = true; }

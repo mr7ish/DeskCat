@@ -4,10 +4,10 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using DeskCraft.Models;
-using DeskCraft.Services;
+using DeskCat.Models;
+using DeskCat.Services;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 public partial class AppPickerWindow : Window
 {

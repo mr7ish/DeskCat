@@ -9,6 +9,7 @@
 
 # Publish output and packaged zips
 # Keep verification scripts and small fixtures under artifacts/
+artifacts/DeskCat-win-x64/
 artifacts/DeskCraft-win-x64/
 artifacts/*.zip
 website/downloads/*.zip

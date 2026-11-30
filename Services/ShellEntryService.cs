@@ -9,9 +9,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using DeskCraft.Models;
+using DeskCat.Models;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed record LaunchIdentity(string Path, string AppId, bool IsApplication);
 
@@ -34,7 +34,7 @@ public static class ShellEntryService
         {
             try { completion.SetResult(action()); }
             catch (Exception exception) { completion.SetException(exception); }
-        }) { IsBackground = true, Name = "DeskCraft Shell" };
+        }) { IsBackground = true, Name = "DeskCat Shell" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return completion.Task;

@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
-$assembly = [Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'DeskCraft-win-x64/DeskCraft.dll'))
+$assembly = [Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'DeskCat-win-x64/DeskCat.dll'))
 $app = [Windows.Application]::new()
 $app.Resources.MergedDictionaries.Add([Windows.ResourceDictionary]::new())
-$styles = [Windows.Application]::LoadComponent([Uri]::new('/DeskCraft;component/Themes/Controls.xaml', [UriKind]::Relative))
+$styles = [Windows.Application]::LoadComponent([Uri]::new('/DeskCat;component/Themes/Controls.xaml', [UriKind]::Relative))
 $app.Resources.MergedDictionaries.Add($styles)
 foreach ($key in @('CardBrush','WindowBrush','BorderBrush','TextBrush','MutedBrush','SelectedBrush')) { $app.Resources[$key] = [Windows.Media.Brushes]::Gray }
 $scroll = [Windows.Controls.ScrollViewer]::new()

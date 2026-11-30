@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 internal static class AppDataFolder
 {

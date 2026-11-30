@@ -6,9 +6,9 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using DeskCraft.Services;
+using DeskCat.Services;
 
-namespace DeskCraft;
+namespace DeskCat;
 
 internal partial class WallpaperEdgeWindow : Window
 {

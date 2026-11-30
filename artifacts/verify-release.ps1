@@ -12,7 +12,7 @@ public static class ReleaseCapture {
 }
 '@
 $workspace = 'D:/code/desk-craft'
-$executable = Join-Path $workspace 'artifacts\DeskCraft-win-x64\DeskCraft.exe'
+$executable = Join-Path $workspace 'artifacts\DeskCat-win-x64\DeskCat.exe'
 $outputDirectory = Join-Path $workspace 'artifacts\verification-release'
 $settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCat\settings.json'
 $runPath = 'Software\Microsoft\Windows\CurrentVersion\Run'
@@ -20,11 +20,11 @@ $process = $null
 $settingsExisted = Test-Path -LiteralPath $settingsPath
 $settingsBytes = if ($settingsExisted) { [IO.File]::ReadAllBytes($settingsPath) } else { $null }
 $registry = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($runPath)
-$startupExisted = $null -ne $registry -and $registry.GetValueNames() -contains 'DeskCraft'
-$startupValue = if ($startupExisted) { $registry.GetValue('DeskCraft') } else { $null }
-$startupKind = if ($startupExisted) { $registry.GetValueKind('DeskCraft') } else { $null }
+$startupExisted = $null -ne $registry -and $registry.GetValueNames() -contains 'DeskCat'
+$startupValue = if ($startupExisted) { $registry.GetValue('DeskCat') } else { $null }
+$startupKind = if ($startupExisted) { $registry.GetValueKind('DeskCat') } else { $null }
 if ($registry) { $registry.Dispose() }
-if (Get-Process -Name DeskCraft -ErrorAction SilentlyContinue) { throw 'An existing DeskCraft instance is running; verification will not modify it.' }
+if (Get-Process -Name DeskCat -ErrorAction SilentlyContinue) { throw 'An existing DeskCat instance is running; verification will not modify it.' }
 [IO.Directory]::CreateDirectory($outputDirectory) | Out-Null
 
 function Find-Window([string]$name) {
@@ -77,7 +77,7 @@ function Capture-Window($window, [string]$name) {
 
 try {
     $process = Start-Process -FilePath $executable -WindowStyle Hidden -PassThru
-    $main = Find-Window 'DeskCraft'
+    $main = Find-Window 'DeskCat'
     Write-Output 'PASS: Self-contained application starts.'
     Select-Control $main 'DesktopNav'
     $taskbar = Find-Control $main 'TaskbarAutoHideSwitch'
@@ -93,15 +93,15 @@ try {
     Select-Control $main 'DarkTheme'
     Capture-Window $main 'settings-dark.png'
     Invoke-Control $main '显示 Dock'
-    $dock = Find-Window 'DeskCraft Dock'
+    $dock = Find-Window 'DeskCat Dock'
     Invoke-Control $dock '收纳箱 · 双击其中的入口打开'
-    $collection = Find-Window 'DeskCraft 收纳箱'
+    $collection = Find-Window 'DeskCat 收纳箱'
     Find-Control $collection 'EntriesList' | Out-Null
     Capture-Window $collection 'collection-dark.png'
     Write-Output 'PASS: Dock opens collection window and loads its list.'
     $collection.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     Invoke-Control $main '显示 Dock'
-    $dock = Find-Window 'DeskCraft Dock'
+    $dock = Find-Window 'DeskCat Dock'
     Capture-Window $dock 'dock-dark.png'
     $toggle = (Find-Control $main 'DockSwitch').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     $toggle.Toggle()
@@ -136,8 +136,8 @@ finally {
     elseif (Test-Path -LiteralPath $settingsPath) { Remove-Item -LiteralPath $settingsPath }
     $registry = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($runPath)
     try {
-        if ($startupExisted) { $registry.SetValue('DeskCraft', $startupValue, $startupKind) }
-        else { $registry.DeleteValue('DeskCraft', $false) }
+        if ($startupExisted) { $registry.SetValue('DeskCat', $startupValue, $startupKind) }
+        else { $registry.DeleteValue('DeskCat', $false) }
     }
     finally { $registry.Dispose() }
     Write-Output 'RESTORED: Original configuration and startup entry. Wallpaper/taskbar/icon state not changed.'

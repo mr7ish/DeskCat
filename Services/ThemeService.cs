@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed class ThemeService : IDisposable
 {

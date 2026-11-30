@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed record WallpaperLibrary(string[] Files, int UsedCount);
 
@@ -177,7 +177,7 @@ public sealed class WallpaperService
             }
             catch (Exception exception) { completion.SetException(exception); }
             finally { if (instance != null && Marshal.IsComObject(instance)) Marshal.FinalReleaseComObject(instance); }
-        }) { IsBackground = true, Name = "DeskCraft Wallpaper" };
+        }) { IsBackground = true, Name = "DeskCat Wallpaper" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return completion.Task;

@@ -12,8 +12,8 @@ public static class UpdateInput {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
-if (Get-Process -Name DeskCraft -ErrorAction SilentlyContinue) {
-    Write-Output 'SKIPPED: Existing DeskCraft instance is running; left untouched.'
+if (Get-Process -Name DeskCat -ErrorAction SilentlyContinue) {
+    Write-Output 'SKIPPED: Existing DeskCat instance is running; left untouched.'
     exit 0
 }
 $settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCat\settings.json'
@@ -47,10 +47,10 @@ function Click-Control($root, [string]$id) {
 try {
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($settingsPath)) | Out-Null
     [IO.File]::WriteAllText($settingsPath, '{"FirstRunCompleted":true,"DockEnabled":true,"DockMode":"AutoHide","TaskbarFullyHidden":false,"Theme":"Light"}')
-    $process = Start-Process -FilePath 'D:/code/desk-craft/artifacts/DeskCraft-win-x64/DeskCraft.exe' -WindowStyle Hidden -PassThru
+    $process = Start-Process -FilePath 'D:/code/desk-cat/artifacts/DeskCat-win-x64/DeskCat.exe' -WindowStyle Hidden -PassThru
     $conditions = [System.Windows.Automation.Condition[]]@(
         [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id),
-        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, 'DeskCraft')
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, 'DeskCat')
     )
     $condition = [System.Windows.Automation.AndCondition]::new($conditions)
     $root = $null

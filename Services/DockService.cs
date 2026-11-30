@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using DeskCraft.Models;
+using DeskCat.Models;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed class DockService : IDisposable
 {

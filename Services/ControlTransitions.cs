@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 // Animate instance properties; theme brushes remain shared and unmodified.
 public static class ControlTransitions

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed class TaskbarVisibilityService : IDisposable
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace DeskCraft.Models;
+namespace DeskCat.Models;
 
 public sealed record DockEntry
 {

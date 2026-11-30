@@ -1,4 +1,4 @@
-<Window x:Class="DeskCraft.DockWindow"
+<Window x:Class="DeskCat.DockWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DeskCat Dock" Height="88" Width="240" WindowStyle="None" ResizeMode="NoResize"
@@ -18,7 +18,7 @@
                 </ControlTemplate>
             </Setter.Value></Setter>
         </Style>
-        <BitmapImage x:Key="DeskCraftDockIcon" UriSource="pack://application:,,,/Assets/Brand/app-icon-latest.png" DecodePixelWidth="128" />
+        <BitmapImage x:Key="DeskCatDockIcon" UriSource="pack://application:,,,/Assets/Brand/app-icon-latest.png" DecodePixelWidth="128" />
         <DrawingImage x:Key="CollectionFolderIcon">
             <DrawingImage.Drawing>
                 <DrawingGroup>

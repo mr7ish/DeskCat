@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows;
 using Forms = System.Windows.Forms;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public sealed class TrayService : IDisposable
 {

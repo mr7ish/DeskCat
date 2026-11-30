@@ -9,12 +9,12 @@
     <AssemblyName>DeskCat</AssemblyName>
     <Product>DeskCat</Product>
     <AssemblyTitle>DeskCat</AssemblyTitle>
-    <RootNamespace>DeskCraft</RootNamespace>
+    <RootNamespace>DeskCat</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Brand\app-icon-latest.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets\DeskCraft.ico" />
+    <Resource Include="Assets\DeskCat.ico" />
     <Resource Include="Assets\Brand\*.png" />
     <Resource Include="Assets\Brand\*.ico" />
     <None Remove="Assets\Brand\app-icon-latest.ico" />

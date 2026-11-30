@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
-namespace DeskCraft.Services;
+namespace DeskCat.Services;
 
 public static class DesktopIconService
 {
