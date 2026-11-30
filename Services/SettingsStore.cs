@@ -17,7 +17,7 @@ public sealed class SettingsStore
 
     public SettingsStore()
     {
-        string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskCraft");
+        string directory = AppDataFolder.Root;
         Directory.CreateDirectory(directory);
         filePath = Path.Combine(directory, "settings.json");
         settings = new AppSettings();

@@ -18,7 +18,7 @@ public sealed record LaunchIdentity(string Path, string AppId, bool IsApplicatio
 public static class ShellEntryService
 {
     private static readonly object CollectionGate = new();
-    public static string CollectionPath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskCraft", "Collection");
+    public static string CollectionPath { get; } = Path.Combine(AppDataFolder.Root, "Collection");
 
     public static DockEntry FromPath(string path)
     {

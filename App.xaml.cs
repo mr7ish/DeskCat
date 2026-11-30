@@ -276,7 +276,7 @@ public partial class App : Application
     {
         try
         {
-            string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskCraft");
+            string directory = AppDataFolder.Root;
             Directory.CreateDirectory(directory);
             string path = Path.Combine(directory, "errors.log");
             if (File.Exists(path) && new FileInfo(path).Length > 1_000_000) File.Move(path, path + ".previous", true);

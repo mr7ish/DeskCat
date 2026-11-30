@@ -14,7 +14,7 @@ public static class ReleaseCapture {
 $workspace = 'D:/code/desk-craft'
 $executable = Join-Path $workspace 'artifacts\DeskCraft-win-x64\DeskCraft.exe'
 $outputDirectory = Join-Path $workspace 'artifacts\verification-release'
-$settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCraft\settings.json'
+$settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCat\settings.json'
 $runPath = 'Software\Microsoft\Windows\CurrentVersion\Run'
 $process = $null
 $settingsExisted = Test-Path -LiteralPath $settingsPath

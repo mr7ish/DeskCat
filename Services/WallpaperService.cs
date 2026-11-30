@@ -25,7 +25,7 @@ public sealed class WallpaperService
     {
         if (!string.IsNullOrWhiteSpace(store.Snapshot().WallpaperFolder)) return;
         string bundled = Path.Combine(AppContext.BaseDirectory, "Wallpapers");
-        string destination = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskCraft", "Wallpapers");
+        string destination = Path.Combine(AppDataFolder.Root, "Wallpapers");
         await Task.Run(() =>
         {
             Directory.CreateDirectory(destination);

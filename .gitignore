@@ -26,3 +26,8 @@ Desktop.ini
 .netlify/
 **/secrets.json
 appsettings.*.local.json
+
+# Local companion folders (kept on disk, not published)
+/docs/
+/design/
+/website/

@@ -16,7 +16,7 @@ if (Get-Process -Name DeskCraft -ErrorAction SilentlyContinue) {
     Write-Output 'SKIPPED: Existing DeskCraft instance is running; left untouched.'
     exit 0
 }
-$settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCraft\settings.json'
+$settingsPath = Join-Path $env:LOCALAPPDATA 'DeskCat\settings.json'
 $existed = Test-Path -LiteralPath $settingsPath
 $original = if ($existed) { [IO.File]::ReadAllBytes($settingsPath) } else { $null }
 $process = $null
