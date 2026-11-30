@@ -6,6 +6,8 @@
 
 <p align="center"><strong>打造极简桌面的工具</strong><br>让每一张壁纸，都成为风景</p>
 
+<p align="center"><a href="https://deskcat.netlify.app">官网地址</a></p>
+
 DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用原生 WPF / .NET 10 编写，不嵌入 WebView，也不需要管理员权限。
 
 它主要做两件事：
@@ -60,7 +62,7 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 
 ## 📥 下载
 
-下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.1/DeskCat-windows-x64.zip)（约 88 MB）。产品介绍见 [https://deskcat.netlify.app/](https://deskcat.netlify.app/)。
+下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.1/DeskCat-windows-x64.zip)（约 88 MB）。
 
 ## 🚀 使用说明
 
