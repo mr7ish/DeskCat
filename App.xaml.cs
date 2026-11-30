@@ -54,8 +54,6 @@ public partial class App : Application
 
             activationEvent = new EventWaitHandle(false, EventResetMode.AutoReset, instanceName + "-activate");
             Store = new SettingsStore();
-            try { StartupService.MigrateExecutableName(); }
-            catch (Exception exception) { ReportError(exception, "无法更新开机启动路径，请在设置中重新开启。"); }
             Themes = new ThemeService(Store);
             Wallpapers = new WallpaperService(Store);
             try { await Wallpapers.InitializeDefaultsAsync(); }
