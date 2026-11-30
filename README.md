@@ -104,3 +104,8 @@ DeskCat 会驻留在右下角通知区域。右键猫咪图标，选择「退出
 - 登录自启动写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DeskCat`，不创建系统服务或计划任务
 
 导入配置时不会自动迁移原始壁纸、应用、收纳箱文件，也不会更改 Windows 自启动或任务栏状态；在另一台电脑上，部分路径可能需要重新指定。
+
+
+## 📜 协议
+
+本项目采用 [MIT License](LICENSE)。你可以自由使用、修改和分发本软件，只需保留版权声明和许可声明。
