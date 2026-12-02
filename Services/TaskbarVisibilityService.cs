@@ -22,12 +22,20 @@ public sealed class TaskbarVisibilityService : IDisposable
         this.store = store;
         visibilityCallback = (_, _, window, objectId, _, _, _) =>
         {
-            if (!hidden || objectId != 0 || window == IntPtr.Zero) return;
-            var name = new StringBuilder(128);
-            GetClassName(window, name, name.Capacity);
-            if (name.ToString() is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") ShowWindow(window, 0);
+            try
+            {
+                if (!hidden || objectId != 0 || window == IntPtr.Zero) return;
+                var name = new StringBuilder(128);
+                GetClassName(window, name, name.Capacity);
+                if (name.ToString() is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") ShowWindow(window, 0);
+            }
+            catch (Exception exception) { ErrorLog.Write(exception); }
         };
-        guard.Tick += (_, _) => { if (hidden) SetWindowsVisible(false); };
+        guard.Tick += (_, _) =>
+        {
+            try { if (hidden) SetWindowsVisible(false); }
+            catch (Exception exception) { ErrorLog.Write(exception); }
+        };
     }
 
     public async Task StartAsync()

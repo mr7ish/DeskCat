@@ -396,14 +396,14 @@ public partial class MainWindow : Window
         {
             if (dockSaveTimer.IsEnabled) SaveDockAppearance();
             citySearch?.Cancel();
-            app.Store.Import(dialog.FileName);
+            var imported = app.Store.Import(dialog.FileName);
             app.WallpaperEdges.Refresh();
             previewPath = "";
             app.Themes.Apply();
             app.Dock.Refresh();
             app.Weather.Configure();
+            await app.ApplyImportedWallpaperAsync(imported);
             await RefreshAsync();
-            app.SetStatus("配置已导入，原配置已备份为 settings.json.before-import.json。壁纸与应用路径需在本机存在。");
         }
         catch (Exception exception) { app.ReportError(exception); }
     }
@@ -411,13 +411,10 @@ public partial class MainWindow : Window
     private async void OnResetSettings(object sender, RoutedEventArgs args)
     {
         if (app.IsBusy) { app.SetStatus("请等待当前操作完成后再重置。"); return; }
-        MessageBoxResult confirmed = MessageBox.Show(this,
-            "将恢复 DeskCat 的默认设置，包括主题、壁纸文件夹与切换进度、Dock 入口与外观、天气、显示偏好和登录自启动，并补全默认文件夹中缺失的内置壁纸。\n\n不会删除你在自定义文件夹中的壁纸，也不会清空收纳箱。当前桌面壁纸保持不变。当前配置会备份为 settings.json.before-reset.json。\n\n此操作不可撤销，是否继续？",
-            "重置所有配置",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (confirmed != MessageBoxResult.Yes || app.IsBusy) return;
+        bool confirmed = ConfirmWindow.Ask(this, "重置所有配置",
+            "将恢复 DeskCat 的默认设置，包括主题、壁纸文件夹与切换进度、Dock 入口与外观、天气、显示偏好和登录自启动，并把桌面图标恢复为显示、任务栏恢复为始终显示，同时补全默认文件夹中缺失的内置壁纸。\n\n不会删除你在自定义文件夹中的壁纸，也不会清空收纳箱。当前桌面壁纸保持不变。当前配置会备份为 settings.json.before-reset.json。\n\n此操作不可撤销，是否继续？",
+            "重置");
+        if (!confirmed || app.IsBusy) return;
         dockSaveTimer.Stop();
         citySearch?.Cancel();
         previewPath = "";

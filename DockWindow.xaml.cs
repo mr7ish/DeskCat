@@ -355,10 +355,15 @@ public partial class DockWindow : Window, IDisposable
             var menu = NewMenu(button);
             try
             {
-                var windows = await service.FindWindowsAsync(entry);
-                foreach (ApplicationWindow window in windows)
-                    AddMenuItem(menu, window.Title, () => WindowActivationService.ActivateAsync(window.Handle));
-                if (windows.Count > 0) menu.Items.Add(new Separator());
+                var windows = (await service.FindWindowsAsync(entry))
+                    .Where(window => WindowActivationService.IsUserFacingWindow(window.Handle))
+                    .ToArray();
+                if (windows.Length > 1)
+                {
+                    foreach (ApplicationWindow window in windows)
+                        AddMenuItem(menu, window.Title, () => WindowActivationService.ActivateAsync(window.Handle));
+                    menu.Items.Add(new Separator());
+                }
             }
             catch (Exception exception) { AddMenuItem(menu, exception.Message, null); }
             AddMenuItem(menu, "打开", () => service.OpenAsync(entry));

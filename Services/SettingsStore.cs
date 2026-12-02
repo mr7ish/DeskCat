@@ -11,7 +11,7 @@ public sealed class SettingsStore
     private readonly object gate = new();
     private readonly string filePath;
     private AppSettings settings;
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = SettingsExportFormat.JsonOptions;
 
     public string? LoadWarning { get; }
 
@@ -24,7 +24,7 @@ public sealed class SettingsStore
         if (!File.Exists(filePath)) return;
         try
         {
-            settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath)) ?? throw new JsonException();
+            settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath), JsonOptions) ?? throw new JsonException();
             settings.WallpaperFolder ??= "";
             settings.LastWallpaper ??= "";
             settings.UsedWallpapers ??= new();
@@ -66,8 +66,7 @@ public sealed class SettingsStore
 
     public void Export(string path)
     {
-        var snapshot = Snapshot();
-        File.WriteAllText(path, JsonSerializer.Serialize(new SettingsDocument { Settings = snapshot }, JsonOptions));
+        File.WriteAllText(path, SettingsExportFormat.CreateExportJson(Snapshot()));
     }
 
     public void ResetToDefaults()
@@ -87,13 +86,11 @@ public sealed class SettingsStore
         }
     }
 
-    public void Import(string path)
+    public SettingsImportResult Import(string path)
     {
         if (new FileInfo(path).Length > 2_000_000) throw new InvalidDataException("配置文件不能超过 2 MB。");
-        var document = JsonSerializer.Deserialize<SettingsDocument>(File.ReadAllText(path)) ?? throw new InvalidDataException("配置文件无效。");
-        if (document.Format != "DeskCat" || document.Version != 1 || document.Settings == null)
-            throw new InvalidDataException("不支持此配置文件格式或版本。");
-        AppSettings imported = document.Settings;
+        var document = SettingsExportFormat.ParseDocument(File.ReadAllText(path));
+        AppSettings imported = document.Settings!;
         if (imported.Theme is not ("System" or "Light" or "Dark") || imported.DockMode is not ("Always" or "AutoHide" or "Hidden"))
             throw new InvalidDataException("配置中的主题或显示模式无效。");
         if (!double.IsFinite(imported.DockHeight) || imported.DockHeight < 40 || imported.DockHeight > 88 ||
@@ -105,13 +102,29 @@ public sealed class SettingsStore
         imported.LastWallpaper ??= "";
         imported.UsedWallpapers ??= new();
         imported.WallpaperHistory ??= new();
-        imported.WallpaperHistory = imported.WallpaperHistory.Where(path => !string.IsNullOrWhiteSpace(path)).TakeLast(200).ToList();
+        imported.WallpaperHistory = imported.WallpaperHistory.Where(item => !string.IsNullOrWhiteSpace(item)).TakeLast(200).ToList();
         imported.WallpaperHistoryIndex = Math.Clamp(imported.WallpaperHistoryIndex, -1, imported.WallpaperHistory.Count - 1);
         imported.DockEntries ??= new();
         if (imported.DockEntries.Count > 500 || imported.DockEntries.Any(entry => entry == null || string.IsNullOrWhiteSpace(entry.Target) || string.IsNullOrWhiteSpace(entry.Id)) ||
             imported.DockEntries.Select(entry => entry.Id).Distinct().Count() != imported.DockEntries.Count)
             throw new InvalidDataException("Dock 入口无效或超过 500 个。");
         NormalizeExtras(imported);
+
+        var wallpaper = SettingsExportFormat.ResolveWallpaper(imported);
+        imported.WallpaperFolder = wallpaper.Folder;
+        if (wallpaper.FileExists && wallpaper.FullPath != null)
+        {
+            imported.LastWallpaper = wallpaper.FullPath;
+            if (document.Version >= 2 || imported.WallpaperHistory.Count == 0)
+            {
+                imported.UsedWallpapers = new() { wallpaper.FullPath };
+                imported.WallpaperHistory = new() { wallpaper.FullPath };
+                imported.WallpaperHistoryIndex = 0;
+            }
+        }
+        else
+            imported.LastWallpaper = wallpaper.FileName;
+
         lock (gate)
         {
             // Machine-level switches are not portable preferences; importing never hides the taskbar or alters startup registration.
@@ -125,6 +138,7 @@ public sealed class SettingsStore
             File.Move(temporary, filePath, true);
             settings = Clone(imported);
         }
+        return new SettingsImportResult(wallpaper);
     }
 
     private static void NormalizeExtras(AppSettings value)
@@ -144,14 +158,6 @@ public sealed class SettingsStore
         if (value.WeatherLatitude is not double lat || !double.IsFinite(lat) || lat < -90 || lat > 90 ||
             value.WeatherLongitude is not double lon || !double.IsFinite(lon) || lon < -180 || lon > 180)
             value.WeatherLatitude = value.WeatherLongitude = null;
-    }
-
-    private sealed class SettingsDocument
-    {
-        public SettingsDocument() { }
-        public string Format { get; set; } = "DeskCat";
-        public int Version { get; set; } = 1;
-        public AppSettings? Settings { get; set; }
     }
 
     public void Update(Action<AppSettings> update)
@@ -202,3 +208,5 @@ public sealed class SettingsStore
         DockEntries = new(value.DockEntries)
     };
 }
+
+public sealed record SettingsImportResult(SettingsExportFormat.WallpaperRef Wallpaper);

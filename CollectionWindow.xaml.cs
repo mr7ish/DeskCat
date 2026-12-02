@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DeskCat.Models;
 using DeskCat.Services;
 using Microsoft.Win32;
@@ -26,6 +27,7 @@ public partial class CollectionWindow : Window
     private bool ready;
     private bool busy;
     private bool dialogOpen;
+    private bool closing;
     private bool IsRoot => string.Equals(directory, ShellEntryService.CollectionPath, StringComparison.OrdinalIgnoreCase);
 
     public CollectionWindow(App app, DockService service)
@@ -38,10 +40,22 @@ public partial class CollectionWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs args) { ready = true; await RefreshAsync(); }
     private async void OnActivated(object? sender, EventArgs args) { if (ready && !busy) await RefreshAsync(); }
+    protected override void OnClosing(CancelEventArgs args)
+    {
+        closing = true;
+        ready = false;
+        base.OnClosing(args);
+    }
+
     private void OnDeactivated(object? sender, EventArgs args)
     {
-        if (dialogOpen || busy || EntriesList.ContextMenu?.IsOpen == true || AddButton.ContextMenu?.IsOpen == true) return;
-        Close();
+        if (closing || !IsLoaded || !IsVisible || dialogOpen || busy || EntriesList.ContextMenu?.IsOpen == true || AddButton.ContextMenu?.IsOpen == true) return;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (closing || !IsLoaded || !IsVisible || dialogOpen || busy || EntriesList.ContextMenu?.IsOpen == true || AddButton.ContextMenu?.IsOpen == true) return;
+            try { Close(); }
+            catch (InvalidOperationException) { }
+        }), DispatcherPriority.Background);
     }
 
     private async Task RefreshAsync()

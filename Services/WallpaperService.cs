@@ -169,6 +169,35 @@ public sealed class WallpaperService
         }
     }
 
+    public async Task ApplyFileAsync(string path)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (!await Task.Run(() => IsReadableImage(path)))
+                throw new InvalidOperationException("无法读取该壁纸文件，请检查图片格式和权限。");
+            await ApplyAsync(path);
+            store.Update(next =>
+            {
+                next.LastWallpaper = path;
+                if (!next.UsedWallpapers.Contains(path, StringComparer.OrdinalIgnoreCase))
+                    next.UsedWallpapers.Add(path);
+                int existing = next.WallpaperHistory.FindIndex(item => string.Equals(item, path, StringComparison.OrdinalIgnoreCase));
+                if (existing >= 0)
+                {
+                    next.WallpaperHistoryIndex = existing;
+                    return;
+                }
+                if (next.WallpaperHistoryIndex < next.WallpaperHistory.Count - 1)
+                    next.WallpaperHistory.RemoveRange(next.WallpaperHistoryIndex + 1, next.WallpaperHistory.Count - next.WallpaperHistoryIndex - 1);
+                next.WallpaperHistory.Add(path);
+                if (next.WallpaperHistory.Count > 200) next.WallpaperHistory.RemoveAt(0);
+                next.WallpaperHistoryIndex = next.WallpaperHistory.Count - 1;
+            });
+        }
+        finally { gate.Release(); }
+    }
+
     private static Task ApplyAsync(string path)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

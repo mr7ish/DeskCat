@@ -5,6 +5,7 @@ using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 using DeskCat.Services;
 
 namespace DeskCat;
@@ -34,6 +35,7 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs args)
     {
+        HookUnhandledExceptions();
         base.OnStartup(args);
         bool loginStartup = args.Args.Contains("--startup", StringComparer.OrdinalIgnoreCase);
         try
@@ -175,7 +177,6 @@ public partial class App : Application
         SetBusy(true);
         try
         {
-            bool restoreTaskbar = Store.Snapshot().TaskbarFullyHidden;
             Store.ResetToDefaults();
             string? warning = null;
             try { await Wallpapers.InitializeDefaultsAsync(); }
@@ -196,17 +197,27 @@ public partial class App : Application
             WallpaperEdges.Refresh();
             Dock.Refresh();
             Weather.Configure();
-            if (restoreTaskbar)
+
+            try
             {
-                try { await Taskbar.SetModeAsync("Always"); }
-                catch (Exception exception)
-                {
-                    Log(exception);
-                    warning = (warning == null ? "" : warning.TrimEnd('。') + "。") + "任务栏未能恢复显示：" + exception.Message;
-                }
+                if (!DesktopIconService.IsVisible())
+                    await DesktopIconService.SetVisibleAsync(true);
+            }
+            catch (Exception exception)
+            {
+                Log(exception);
+                warning = (warning == null ? "" : warning.TrimEnd('。') + "。") + "桌面图标未能恢复显示：" + exception.Message;
             }
 
-            string message = "已恢复默认设置。当前桌面壁纸与收纳箱内容未改动，可点击「下一张」开始使用默认壁纸。";
+            try { await Taskbar.SetModeAsync("Always"); }
+            catch (Exception exception)
+            {
+                Log(exception);
+                warning = (warning == null ? "" : warning.TrimEnd('。') + "。") + "任务栏未能恢复始终显示：" + exception.Message;
+            }
+            Dock.Start();
+
+            string message = "已恢复默认设置。桌面图标已显示，任务栏已设为始终显示。当前桌面壁纸与收纳箱内容未改动，可点击「下一张」开始使用默认壁纸。";
             if (warning != null) message += warning.TrimEnd('。') + "。";
             SetStatus(message, warning != null);
         }
@@ -215,6 +226,40 @@ public partial class App : Application
         {
             SetBusy(false);
             StateChanged?.Invoke();
+        }
+    }
+
+    public async Task ApplyImportedWallpaperAsync(SettingsImportResult imported)
+    {
+        var wallpaper = imported.Wallpaper;
+        if (string.IsNullOrWhiteSpace(wallpaper.Folder) && string.IsNullOrWhiteSpace(wallpaper.FileName))
+        {
+            SetStatus("配置已导入，原配置已备份为 settings.json.before-import.json。");
+            return;
+        }
+        if (!wallpaper.FolderExists)
+        {
+            SetStatus("配置已导入，但壁纸文件夹不存在或无法访问：" + (wallpaper.Folder.Length == 0 ? "（未指定路径）" : wallpaper.Folder) + "。请在壁纸页重新选择文件夹。", true);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(wallpaper.FileName))
+        {
+            SetStatus("配置已导入，已设置壁纸文件夹。导出文件中没有当前壁纸文件名，可点击「下一张」选择图片。");
+            return;
+        }
+        if (!wallpaper.FileExists || wallpaper.FullPath == null)
+        {
+            SetStatus("配置已导入，已设置壁纸文件夹，但未找到壁纸文件「" + wallpaper.FileName + "」。请确认文件仍在该文件夹中。", true);
+            return;
+        }
+        try
+        {
+            await Wallpapers.ApplyFileAsync(wallpaper.FullPath);
+            SetStatus("配置已导入，原配置已备份为 settings.json.before-import.json。已恢复壁纸「" + wallpaper.FileName + "」。");
+        }
+        catch (Exception exception)
+        {
+            ReportError(exception, "配置已导入，但未能应用壁纸「" + wallpaper.FileName + "」：" + exception.Message);
         }
     }
 
@@ -306,6 +351,46 @@ public partial class App : Application
         BusyChanged?.Invoke();
     }
 
+    private void HookUnhandledExceptions()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        try
+        {
+            System.Windows.Forms.Application.SetUnhandledExceptionMode(System.Windows.Forms.UnhandledExceptionMode.CatchException, true);
+            System.Windows.Forms.Application.ThreadException += OnWinFormsThreadException;
+        }
+        catch (Exception exception) { ErrorLog.Write(exception); }
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs args)
+    {
+        Log(args.Exception);
+        args.Handled = true;
+        try { ReportError(args.Exception, "发生未处理的错误，操作已中止，应用将继续运行。"); }
+        catch (Exception) { }
+    }
+
+    private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs args)
+    {
+        if (args.ExceptionObject is Exception exception) Log(exception);
+        else ErrorLog.Write(args.ExceptionObject?.ToString() ?? "未知的未处理错误。");
+    }
+
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs args)
+    {
+        Log(args.Exception);
+        args.SetObserved();
+    }
+
+    private void OnWinFormsThreadException(object? sender, System.Threading.ThreadExceptionEventArgs args)
+    {
+        Log(args.Exception);
+        try { Dispatcher.BeginInvoke(new Action(() => ReportError(args.Exception, "发生未处理的错误，操作已中止，应用将继续运行。"))); }
+        catch (Exception) { }
+    }
+
     private static void NotifyExistingInstance(string name)
     {
         for (int attempt = 0; attempt < 20; attempt++)
@@ -319,16 +404,5 @@ public partial class App : Application
         }
     }
 
-    private static void Log(Exception exception)
-    {
-        try
-        {
-            string directory = AppDataFolder.Root;
-            Directory.CreateDirectory(directory);
-            string path = Path.Combine(directory, "errors.log");
-            if (File.Exists(path) && new FileInfo(path).Length > 1_000_000) File.Move(path, path + ".previous", true);
-            File.AppendAllText(path, $"{DateTimeOffset.Now:O} {exception}{Environment.NewLine}");
-        }
-        catch (Exception) { }
-    }
+    private static void Log(Exception exception) => ErrorLog.Write(exception);
 }
