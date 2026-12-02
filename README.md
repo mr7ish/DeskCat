@@ -63,7 +63,7 @@ DeskCat（桌喵）是一款面向 **Windows 11** 的本地桌面工具，使用
 
 ## 📥 下载
 
-下载 Windows 便携版：[DeskCat-windows-x64.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.3/DeskCat-windows-x64.zip)（约 88 MB）。
+下载 Windows 便携版：[DeskCat-windows-x64-v1.0.3.zip](https://github.com/mr7ish/DeskCat/releases/download/v1.0.3/DeskCat-windows-x64-v1.0.3.zip)（约 88 MB）。
 
 ## 🚀 使用说明
 
