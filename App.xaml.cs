@@ -22,6 +22,7 @@ public partial class App : Application
     public SettingsStore Store { get; private set; } = null!;
     public ThemeService Themes { get; private set; } = null!;
     public WallpaperService Wallpapers { get; private set; } = null!;
+    public StarredService Starred { get; private set; } = null!;
     internal WallpaperEdgeService WallpaperEdges { get; private set; } = null!;
     public DockService Dock { get; private set; } = null!;
     public WeatherService Weather { get; private set; } = null!;
@@ -32,6 +33,8 @@ public partial class App : Application
     public bool StatusIsError { get; private set; }
     public event Action? StateChanged;
     public event Action? BusyChanged;
+
+    public void RaiseStateChanged() => StateChanged?.Invoke();
 
     protected override async void OnStartup(StartupEventArgs args)
     {
@@ -58,6 +61,7 @@ public partial class App : Application
             Store = new SettingsStore();
             Themes = new ThemeService(Store);
             Wallpapers = new WallpaperService(Store);
+            Starred = new StarredService();
             try { await Wallpapers.InitializeDefaultsAsync(); }
             catch (Exception exception) { ReportError(exception, "默认壁纸初始化失败：" + exception.Message); }
             Taskbar = new TaskbarVisibilityService(Store);

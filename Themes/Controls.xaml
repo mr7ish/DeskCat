@@ -99,10 +99,17 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
                     <Grid Background="Transparent">
+                        <Grid.Resources>
+                            <!-- Track sizes the thumb slot to at least half of these values. Keep them large enough
+                                 that the minimum thumb stays easy to grab; the thumb itself must not set a MinHeight
+                                 larger than that slot, otherwise WPF layout-clips it and only part of it is drawn. -->
+                            <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">48</sys:Double>
+                            <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">48</sys:Double>
+                        </Grid.Resources>
                         <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="{TemplateBinding Orientation}">
                             <Track.DecreaseRepeatButton><RepeatButton x:Name="PageBefore" Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ScrollPageButton}" /></Track.DecreaseRepeatButton>
                             <Track.Thumb>
-                                <Thumb x:Name="ScrollThumb" Background="{DynamicResource MutedBrush}" Opacity="0.7" Style="{StaticResource SlimScrollThumb}" MinHeight="18" MinWidth="5" />
+                                <Thumb x:Name="ScrollThumb" Background="{DynamicResource MutedBrush}" Opacity="0.7" Style="{StaticResource SlimScrollThumb}" />
                             </Track.Thumb>
                             <Track.IncreaseRepeatButton><RepeatButton x:Name="PageAfter" Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ScrollPageButton}" /></Track.IncreaseRepeatButton>
                         </Track>
@@ -110,7 +117,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="Orientation" Value="Horizontal">
                             <Setter Property="Height" Value="6" /><Setter Property="Width" Value="Auto" />
-                            <Setter TargetName="ScrollThumb" Property="MinHeight" Value="5" /><Setter TargetName="ScrollThumb" Property="MinWidth" Value="18" /><Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
                             <Setter TargetName="PageBefore" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}" />
                             <Setter TargetName="PageAfter" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}" />
                         </Trigger>

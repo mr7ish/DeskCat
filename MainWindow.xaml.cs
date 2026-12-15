@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
@@ -32,6 +33,7 @@ public partial class MainWindow : Window
     private bool ready;
     private int refreshVersion;
     private string previewPath = "";
+    private WallpaperViewerWindow? viewerWindow;
     private CancellationTokenSource? citySearch;
     private WindowBrandIcons? brandIcons;
     private readonly DispatcherTimer dockSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(180) };
@@ -41,7 +43,7 @@ public partial class MainWindow : Window
         this.app = app;
         InitializeComponent();
         ApplySidebar(app.Store.Snapshot().NavigationIconsOnly, false);
-        Closed += (_, _) => brandIcons?.Dispose();
+        Closed += (_, _) => { brandIcons?.Dispose(); app.Starred.Changed -= OnStarredChanged; };
         ready = true;
         WallpaperNav.IsChecked = true;
         app.StateChanged += OnStateChanged;
@@ -49,6 +51,7 @@ public partial class MainWindow : Window
         app.Dock.EntriesChanged += RefreshDockEntries;
         dockSaveTimer.Tick += (_, _) => SaveDockAppearance();
         app.Weather.Changed += RefreshWeatherStatus;
+        app.Starred.Changed += OnStarredChanged;
         UpdateStatus();
     }
 
@@ -116,6 +119,7 @@ public partial class MainWindow : Window
         bool isCandidate = string.IsNullOrWhiteSpace(path);
         if (isCandidate) path = candidatePreview;
         PreviewHint.Text = isCandidate ? "预览 · 点击下一张开始使用" : "应用于所有显示器";
+        UpdateStarButton(path);
         if (path == previewPath) return;
         try
         {
@@ -128,7 +132,9 @@ public partial class MainWindow : Window
                 Preview.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top, AlignmentX = AlignmentX.Center };
                 EmptyPreview.Visibility = Visibility.Collapsed;
                 PreviewCaption.Visibility = Visibility.Visible;
+                PreviewActions.Visibility = Visibility.Visible;
                 WallpaperName.Text = Path.GetFileName(path);
+                UpdateStarButton(path);
             }
         }
         catch (Exception)
@@ -571,12 +577,113 @@ public partial class MainWindow : Window
         brandIcons = new WindowBrandIcons(this);
     }
 
+
+    private void OnStarredChanged()
+    {
+        Dispatcher.BeginInvoke(new Action(() => UpdateStarButton(previewPath)));
+    }
+
+    private void UpdateStarButton(string path)
+    {
+        if (StarButton == null) return;
+        bool starred = !string.IsNullOrWhiteSpace(path) && app.Starred.IsStarred(path);
+        StarButton.Tag = starred ? "Starred" : "";
+        StarButton.ToolTip = starred ? "取消收藏当前壁纸" : "收藏当前壁纸";
+        StarButton.IsEnabled = !string.IsNullOrWhiteSpace(path);
+        ViewerButton.IsEnabled = !string.IsNullOrWhiteSpace(path);
+    }
+
+    private async void OnToggleStar(object sender, RoutedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(previewPath)) return;
+        PlayJelly(StarButton);
+        try
+        {
+            bool starred = await app.Starred.ToggleAsync(previewPath);
+            UpdateStarButton(previewPath);
+            app.SetStatus(starred ? "已放入收藏壁纸。" : "已从收藏中移除。");
+        }
+        catch (Exception exception) { app.ReportError(exception); }
+    }
+
+    private void OnPreviewRightClick(object sender, MouseButtonEventArgs args)
+    {
+        if (args.ChangedButton != MouseButton.Right) return;
+        // Opens for the whole preview, including the magnifier and star buttons on top.
+        // Open after this mouse-up finishes, so a right-click on the star or magnifier button does not dismiss it again.
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+        {
+            PreviewMenu.PlacementTarget = Preview;
+            PreviewMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            PreviewMenu.IsOpen = true;
+        }));
+        args.Handled = true;
+    }
+
+    private void OnOpenStarredFolder(object sender, RoutedEventArgs args)
+    {
+        try { StarredService.OpenFolder(); }
+        catch (Exception exception) { app.ReportError(exception); }
+    }
+
+    private void OnOpenViewer(object sender, RoutedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(previewPath)) return;
+        PlayJelly(ViewerButton);
+        try
+        {
+            if (viewerWindow != null)
+            {
+                if (viewerWindow.WindowState == WindowState.Minimized) viewerWindow.WindowState = WindowState.Normal;
+                viewerWindow.Activate();
+                return;
+            }
+            viewerWindow = new WallpaperViewerWindow(app, previewPath);
+            if (IsVisible) viewerWindow.Owner = this;
+            viewerWindow.Closed += (_, _) => viewerWindow = null;
+            viewerWindow.Show();
+        }
+        catch (Exception exception) { app.ReportError(exception); }
+    }
+
+    private static void PlayJelly(Button? button)
+    {
+        if (button == null) return;
+        button.ApplyTemplate();
+        if (button.Template?.FindName("Chrome", button) is not FrameworkElement chrome) return;
+        if (chrome.RenderTransform is not ScaleTransform scale)
+        {
+            scale = new ScaleTransform(1, 1);
+            chrome.RenderTransformOrigin = new Point(0.5, 0.5);
+            chrome.RenderTransform = scale;
+        }
+
+        var x = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(420), FillBehavior = FillBehavior.Stop };
+        x.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(0)));
+        x.KeyFrames.Add(new EasingDoubleKeyFrame(0.82, KeyTime.FromPercent(0.22)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        x.KeyFrames.Add(new EasingDoubleKeyFrame(1.16, KeyTime.FromPercent(0.48)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+        x.KeyFrames.Add(new EasingDoubleKeyFrame(0.94, KeyTime.FromPercent(0.72)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+        x.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+
+        var y = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(420), FillBehavior = FillBehavior.Stop };
+        y.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(0)));
+        y.KeyFrames.Add(new EasingDoubleKeyFrame(1.18, KeyTime.FromPercent(0.22)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        y.KeyFrames.Add(new EasingDoubleKeyFrame(0.86, KeyTime.FromPercent(0.48)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+        y.KeyFrames.Add(new EasingDoubleKeyFrame(1.06, KeyTime.FromPercent(0.72)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+        y.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, x);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, y);
+    }
+
     private void ClearPreview()
     {
         Preview.SetResourceReference(Border.BackgroundProperty, "SelectedBrush");
         EmptyPreview.Visibility = Visibility.Visible;
         PreviewCaption.Visibility = Visibility.Collapsed;
+        PreviewActions.Visibility = Visibility.Collapsed;
         previewPath = "";
+        UpdateStarButton("");
     }
 
     private static BitmapImage LoadPreview(string path)

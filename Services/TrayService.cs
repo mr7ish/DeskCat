@@ -39,7 +39,7 @@ public sealed class TrayService : IDisposable
         exitItem = new Forms.ToolStripMenuItem("退出", null, (_, _) => app.ExitApplication());
         menu.Items.Add(exitItem);
         menu.Opening += (_, _) => Refresh();
-        icon = new Forms.NotifyIcon { Text = "DeskCat · 桌面工坊", Icon = trayImage, ContextMenuStrip = menu, Visible = true };
+        icon = new Forms.NotifyIcon { Text = "DeskCat · 桌喵", Icon = trayImage, ContextMenuStrip = menu, Visible = true };
         icon.DoubleClick += (_, _) => app.ShowWindow();
         app.Themes.Changed += ApplyTheme;
         ApplyTheme();

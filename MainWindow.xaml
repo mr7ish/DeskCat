@@ -106,11 +106,124 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
-                        <Border x:Name="Preview" Height="390" CornerRadius="12" Background="{DynamicResource SelectedBrush}">
+                        <Border x:Name="Preview" Height="390" CornerRadius="12" Background="{DynamicResource SelectedBrush}"
+                                PreviewMouseUp="OnPreviewRightClick">
+                            <Border.ContextMenu>
+                                <ContextMenu x:Name="PreviewMenu" MinWidth="120"
+                                             Background="#CC313133"
+                                             Foreground="{DynamicResource TextBrush}"
+                                             BorderBrush="Transparent"
+                                             BorderThickness="0" Padding="6">
+                                    <ContextMenu.Resources>
+                                        <Style TargetType="MenuItem">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Padding" Value="12,8" />
+                                            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI" />
+                                            <Setter Property="FontSize" Value="13" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="MenuItem">
+                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}" MinWidth="100">
+                                                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsHighlighted" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="#19191A" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="Opacity" Value="0.45" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ContextMenu.Resources>
+                                    <MenuItem Click="OnOpenStarredFolder">
+                                        <MenuItem.Header>
+                                            <TextBlock Text="打开收藏文件夹" />
+                                        </MenuItem.Header>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Border.ContextMenu>
                             <Grid>
                                 <StackPanel x:Name="EmptyPreview" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <TextBlock Text="一处风景，一个新的开始" FontSize="22" HorizontalAlignment="Center" />
                                     <TextBlock Text="选择壁纸文件夹，点击「下一张」" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                                </StackPanel>
+                                <StackPanel x:Name="PreviewActions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Margin="0,14,14,0" Panel.ZIndex="3" Visibility="Collapsed">
+                                    <Button x:Name="ViewerButton" Width="38" Height="38" Margin="0,0,8,0" Click="OnOpenViewer"
+                                            ToolTip="打开图片查看器" Cursor="Hand" AutomationProperties.Name="打开图片查看器">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Chrome" Background="#99000000" CornerRadius="19" BorderBrush="#55FFFFFF" BorderThickness="1"
+                                                        RenderTransformOrigin="0.5,0.5">
+                                                    <Border.RenderTransform>
+                                                        <ScaleTransform x:Name="ViewerJelly" ScaleX="1" ScaleY="1" />
+                                                    </Border.RenderTransform>
+                                                    <Border Width="18" Height="18" Background="#F2F2F2"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                            RenderOptions.BitmapScalingMode="HighQuality">
+                                                        <Border.OpacityMask>
+                                                            <ImageBrush ImageSource="/DeskCat;component/Assets/Icon/preview-magnifier.png" Stretch="Uniform" />
+                                                        </Border.OpacityMask>
+                                                    </Border>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Chrome" Property="Background" Value="#CC1A1A1A" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Chrome" Property="Background" Value="#E6000000" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="Opacity" Value="0.45" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                    <Button x:Name="StarButton" Width="38" Height="38" Click="OnToggleStar"
+                                            ToolTip="收藏当前壁纸" Cursor="Hand" AutomationProperties.Name="收藏当前壁纸">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Chrome" Background="#99000000" CornerRadius="19" BorderBrush="#55FFFFFF" BorderThickness="1"
+                                                        RenderTransformOrigin="0.5,0.5">
+                                                    <Border.RenderTransform>
+                                                        <ScaleTransform x:Name="StarJelly" ScaleX="1" ScaleY="1" />
+                                                    </Border.RenderTransform>
+                                                    <Grid Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Border x:Name="StarOutline" Width="18" Height="18" Background="#F2F2F2"
+                                                                RenderOptions.BitmapScalingMode="HighQuality">
+                                                            <Border.OpacityMask>
+                                                                <ImageBrush ImageSource="/DeskCat;component/Assets/Icon/star-outline.png" Stretch="Uniform" />
+                                                            </Border.OpacityMask>
+                                                        </Border>
+                                                        <Image x:Name="StarFilled" Stretch="Uniform" Visibility="Collapsed"
+                                                               RenderOptions.BitmapScalingMode="HighQuality"
+                                                               Source="/DeskCat;component/Assets/Icon/star-filled.png" />
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Chrome" Property="Background" Value="#CC1A1A1A" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Chrome" Property="Background" Value="#E6000000" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="Opacity" Value="0.45" />
+                                                    </Trigger>
+                                                    <Trigger Property="Tag" Value="Starred">
+                                                        <Setter TargetName="StarOutline" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="StarFilled" Property="Visibility" Value="Visible" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
                                 </StackPanel>
                                 <Border x:Name="PreviewCaption" VerticalAlignment="Bottom" CornerRadius="0,0,12,12" Padding="18,13" Background="#99000000" Visibility="Collapsed">
                                     <Grid>
